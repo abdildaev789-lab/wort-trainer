@@ -1,0 +1,2062 @@
+<!doctype html>
+<!-- © abdu1daev__ -->
+<html lang="ky">
+<head>
+<meta charset="utf-8">
+<title>Wort Trainer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Wort">
+<meta name="theme-color" content="#1f9d63">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+/* Layout: one centered column. Home (levels) -> level (7 lessons + mix) -> quiz. */
+:root{
+  --bg:#f3f5f4; --card:#ffffff; --fg:#17211d; --muted:#5c6a64; --line:#d5ddd9;
+  --accent:#1f9d63; --accent-ink:#04140c; --bad:#c2410c;
+  --display:'Space Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif; --body:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#0f1714; --card:#17221d; --fg:#e8f0ec; --muted:#97a8a0; --line:#2a3a33;
+  --accent:#3ccf8a; --bad:#ff9a66; color-scheme:dark}}
+*{box-sizing:border-box}
+html{height:100%}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font-family:var(--body);
+  padding-top:max(16px,env(safe-area-inset-top,0px));padding-bottom:max(16px,env(safe-area-inset-bottom,0px));
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));}
+main{max-width:640px;width:100%;margin:0 auto;flex:1;display:flex;flex-direction:column}
+[hidden]{display:none!important}
+.screen{flex:1;display:flex;flex-direction:column;gap:16px;min-height:0}
+h1{font-family:var(--display);font-size:32px;margin:8px 0 0}
+h2{font-family:var(--display);font-size:26px;margin:0}
+.sub{color:var(--muted);margin:0;font-size:15px}
+button{font:inherit;cursor:pointer;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--fg);padding:12px 14px}
+button:hover:not(:disabled){border-color:var(--accent)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.levels{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lvl{display:flex;flex-direction:column;gap:10px;align-items:flex-start;text-align:left;padding:20px 16px;border-radius:18px}
+.lvl b{font-family:var(--display);font-size:34px;line-height:1}
+.lvl span{color:var(--muted);font-size:14px}
+.mini{width:100%;height:6px;border-radius:9px;background:var(--line);overflow:hidden}
+.mini i{display:block;height:100%;background:var(--accent);width:0}
+.head{display:flex;align-items:center;gap:12px}
+.back{padding:8px 14px;font-size:18px}
+.lessons{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;padding:16px;border-radius:16px}
+.tile b{font-family:var(--display);font-size:22px}
+.tile span{color:var(--muted);font-size:14px}
+.tile.done{border-color:var(--accent)}
+.tile.done span{color:var(--accent)}
+.tile.mix{grid-column:1/-1;background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.tile.mix span{color:var(--accent-ink);opacity:.8}
+.top{display:flex;align-items:center;gap:12px}
+.bar{flex:1;height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .3s}
+.score{font-variant-numeric:tabular-nums;color:var(--muted);font-size:14px;white-space:nowrap}
+.word-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px 16px;text-align:center;min-height:170px;flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.big{font-family:var(--display);font-size:clamp(24px,7vw,42px);font-weight:700;overflow-wrap:anywhere;line-height:1.2}
+.sub2{color:var(--accent);font-size:20px;min-height:1.4em;overflow-wrap:anywhere}
+.tag{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.ans{width:100%;font:inherit;font-size:22px;text-align:center;padding:16px 10px;border:2px solid var(--line);border-radius:16px;background:var(--card);color:var(--fg)}
+.ans:focus{outline:none;border-color:var(--accent)}
+.ans.ok{border-color:var(--accent);color:var(--accent)}
+.ans.bad{border-color:var(--bad);color:var(--bad)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.umlaut{min-width:46px;font-family:var(--display);font-size:18px}
+.go{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600;padding:18px;width:100%;font-size:18px}
+.go:hover:not(:disabled){filter:brightness(1.06);border-color:var(--accent)}
+.msg{text-align:center;min-height:1.5em;font-size:16px}
+.msg.ok{color:var(--accent)} .msg.bad{color:var(--bad)}
+.end{align-items:center;justify-content:center;text-align:center}
+.extra{width:100%}
+#sig{margin:18px auto 0;text-align:center;font-size:12px;letter-spacing:.06em;color:var(--muted);opacity:.8;user-select:none;-webkit-user-select:none}
+.appbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-size:20px}
+.logo{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:11px;background:#1f9d63;color:#fff;font-family:var(--display);font-weight:700;font-size:18px}
+.logo.big{width:64px;height:64px;border-radius:16px;font-size:28px;flex:none}
+.inst{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:14px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.sheet{background:var(--card);color:var(--fg);border-radius:24px;padding:22px;max-width:420px;width:100%;display:flex;flex-direction:column;gap:14px}
+.mhead{display:flex;align-items:center;gap:14px}
+.mhead h3{font-family:var(--display);font-size:26px;line-height:1.15;margin:0}
+.sheet ol{margin:0;padding-left:22px;line-height:1.55;font-size:17px;display:flex;flex-direction:column;gap:12px}
+
+.card-help{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;line-height:1.6;font-size:16px}
+.card-help b{font-family:var(--display)}
+</style>
+</head>
+<body>
+<main>
+
+  <header class="appbar">
+    <div class="brand"><span class="logo">De</span><b>Wort</b></div>
+    <button class="inst" id="install" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg><span>Установить</span></button>
+  </header>
+
+  <section class="screen" id="home">
+    <h1>Wort Trainer</h1>
+    <p class="sub">Деңгээлди танда</p>
+    <div class="levels" id="levels"></div>
+
+  </section>
+
+  <section class="screen" id="level" hidden>
+    <div class="head">
+      <button class="back" id="backHome" aria-label="Артка">←</button>
+      <h2 id="levelTitle"></h2>
+    </div>
+    <p class="sub">Сабакты танда</p>
+    <div class="lessons" id="lessons"></div>
+  </section>
+
+  <section class="screen" id="quiz" hidden>
+    <div class="top">
+      <button class="back" id="backQuiz" aria-label="Артка">←</button>
+      <div class="bar"><i id="prog"></i></div>
+      <div class="score" id="score">0 / 0</div>
+    </div>
+    <div class="word-card">
+      <div class="tag" id="tag"></div>
+      <div class="big" id="big"></div>
+      <div class="sub2" id="sub"></div>
+    </div>
+    <input class="ans" id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Жооп">
+    <div class="msg" id="msg"></div>
+    <div class="tools" id="umrow">
+      <button class="umlaut" data-ch="ä">ä</button>
+      <button class="umlaut" data-ch="ö">ö</button>
+      <button class="umlaut" data-ch="ü">ü</button>
+      <button class="umlaut" data-ch="ß">ß</button>
+    </div>
+    <div class="tools">
+      <button id="mode"></button>
+      <button id="skip">Жоопту көрсөт</button>
+    </div>
+    <button class="go" id="go">Текшер</button>
+  </section>
+
+  <section class="screen end" id="end" hidden>
+    <h2>Даяр!</h2>
+    <p id="final"></p>
+    <button class="go" id="again">Кайра баштоо</button>
+    <button id="toList" style="width:100%;padding:16px">Тизмеге кайтуу</button>
+  </section>
+
+</main>
+
+<div class="modal" id="modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mt">
+    <div class="mhead"><span class="logo big">De</span><h3 id="mt">Wort как приложение</h3></div>
+    <p class="sub">Добавьте тренажёр на главный экран и открывайте его в отдельном окне.</p>
+    <ol id="steps"></ol>
+    <p class="sub">Тренажёр готов к занятиям без интернета.</p>
+    <button class="go" id="mok" type="button">Понятно</button>
+  </div>
+</div>
+
+<script>
+/* ===== МААЛЫМАТ: сабактардагы сөздөр =====
+   Жаңы сөз кошуу үчүн тиешелүү сабактын items тизмесине ["немисче","орусча"] деп кош. */
+var L1 = [
+["wie","как"],
+["heißen","звать, называться"],
+["Wie heißen Sie?","Как вас зовут?"],
+["Guten Tag","Добрый день"],
+["und","и"],
+["woher","откуда"],
+["kommen","приезжать, приходить, быть родом"],
+["Woher kommen Sie?","Откуда вы? / Откуда вы родом?"],
+["Ich komme aus ...","Я из ... / Я приехал из ..."],
+["Guten Morgen.","Доброе утро."],
+["der Name","имя"],
+["Mein Name ist ...","Меня зовут ... / Моё имя ..."],
+["neu","новый"],
+["das Haus","дом"],
+["Ich bin neu hier im Haus.","Я здесь новенький в доме. / Я недавно в этом доме."],
+["Entschuldigung, ...","Извините, ..."],
+["wohnen","жить, проживать"],
+["schon lang(e)","уже давно"],
+["hier","здесь"],
+["Das ist ...","Это ..."],
+["Hallo","Привет"],
+["wer","кто"],
+["Wer ist das?","Кто это?"],
+["Wie bitte?","Как, простите? / Что вы сказали?"],
+["schreiben","писать"],
+["Wie schreibt man das?","Как это пишется?"],
+["buchstabieren","произносить по буквам"],
+["der Familienname","фамилия"],
+["der Vorname","имя"],
+["das Land","страна"],
+["Frau ...","госпожа ..."],
+["Herr ...","господин ..."],
+["Wie geht es Ihnen?","Как ваши дела? / Как вы?"],
+["danke","спасибо"],
+["gut","хорошо"],
+["auch","также, тоже"],
+["Auf Wiedersehen.","До свидания."],
+["Bis bald!","До скорого!"],
+["Es geht so.","Так себе. / Нормально."],
+["Tschüss","Пока"],
+["Bis morgen.","До завтра."],
+["was","что"],
+["machen","делать"],
+["Was machst du?","Что ты делаешь?"],
+["lernen","учить, изучать"],
+["Deutsch","немецкий (язык)"],
+["wo","где"],
+["die Zahl","число"],
+["die Nummer","номер"],
+["Meine Nummer ist ...","Мой номер ..."],
+["ja","да"],
+["nein","нет"],
+["Ja, genau.","Да, точно."],
+["nicht","не"]
+];
+
+var OLD = [
+["die Geschichte","история"],["sauber","чистый"],["schmutzig","грязный"],["hektisch","суетливый"],
+["der/die Zuwanderer/in","иммигрант / иммигрантка"],["die Welt","мир"],["der Grund","причина"],
+["unterschiedlich","различный"],["erzählen","рассказывать"],["kennenlernen","познакомиться"],
+["aufgeben","сдаваться / бросать"],["verlassen","покидать"],["verlieren","терять"],
+["erleben","переживать / испытывать"],["motivieren","мотивировать"],["schlimm","плохой / ужасный"],
+["enttäuscht","разочарованный"],["genervt","раздраженный"],["endlich","наконец"],
+["das Abitur","аттестат зрелости"],["der/die Architekt/in","архитектор / архитекторша"],
+["der/die Abteilungsleiter/in","руководитель отдела"],["die Teilzeitarbeit","работа на неполный рабочий день"],
+["das Flüchtlingsheim","общежитие для беженцев"],
+["schaffen","справляться / достигать"],["die Universität","университет"],["das Studium","учеба в университете"],
+["jung","молодой"],["der Anfang","начало"],["depressiv","подавленный / депрессивный"],["aktiv","активный"],
+["der Verein","клуб / объединение"],["schwierig","трудный"],
+["vorsprechen","произносить / говорить перед кем-либо"],["nachsprechen","повторять"],["zuhören","слушать"],
+["ausprobieren","пробовать"],["das Wort","слово"],["der Satz","предложение"],
+["neue Wörter behalten","запоминать новые слова"],["auswendig lernen","учить наизусть"],
+["schriftlich","письменно"],["die Übung","упражнение"],["üben","упражняться / практиковаться"],
+["der Fehler","ошибка"],["die Aussprache","произношение"],["unbedingt","обязательно"],
+["lustig","весёлый / смешной"],["Mut haben","иметь смелость"],["Angst haben","бояться"]
+];
+
+/* Текст форматы: ар бир сап "немисче — орусча" */
+function P(t){
+  return t.split("\n").map(function(l){return l.trim()}).filter(Boolean).map(function(l){
+    var i = l.indexOf(" — ");
+    return [l.slice(0,i).trim(), l.slice(i+3).trim()];
+  });
+}
+var A21_2 = P(`der Kopfhörer, - — наушники
+das E-Book, -s — электронная книга
+chatten — общаться в чате, переписываться в чате
+spannend — захватывающий, напряжённый
+entspannend — расслабляющий
+erreichbar sein — быть доступным, быть на связи
+das Online-Spiel, -e — онлайн-игра
+die Nachrichten, Pl. — новости
+die E-Mail, -s — электронное письмо, e-mail
+E-Mails checken — проверять электронную почту
+denken — думать
+häufig — часто
+die Information, -en — информация
+im Internet recherchieren — искать информацию в интернете
+mobiles Internet — мобильный интернет
+möglich — возможный
+unkompliziert — несложный, простой
+warum — почему, зачем
+weil — потому что
+der Internetzugang, "-e — доступ в интернет
+die Software, Sg. — программное обеспечение
+die App, -s — приложение
+soziale Netzwerke — социальные сети
+die Datei, -en — файл
+das E-Mail-Programm, -e — почтовая программа
+speichern — сохранять
+löschen — удалять, стирать
+öffnen — открывать
+schließen — закрывать
+beenden — завершать, заканчивать
+drucken — печатать
+senden — отправлять, посылать
+schicken — отправлять, посылать
+der Anhang, "-e — вложение, приложение
+anhängen — прикреплять
+die Hilfe, -n — помощь
+die Option, -en — опция, вариант
+das Adressbuch, "-er — адресная книга
+der Posteingang, "-e — входящие сообщения
+auswählen — выбирать
+nützlich — полезный
+das Fernsehen, Sg. — телевидение
+die Sendung, -en — передача, программа
+laufen: das Radio läuft — идти / работать: радио включено / работает
+der Spielfilm, -e — художественный фильм
+das Quiz, Sg. — викторина
+der Dokumentarfilm, -e — документальный фильм
+die Serie, -n — сериал
+die Talkshow, -s — ток-шоу
+international — международный
+der Krimi, -s — детектив, криминальный фильм
+die Werbung, -en — реклама
+die Internetseite, -n — интернет-страница, сайт
+die Verkehrsmeldung, -en — сообщение о ситуации на дорогах
+der Wetterbericht, -e — прогноз погоды`);
+
+var A21_3 = P(`putzen — убирать, чистить, мыть
+lange frühstücken — долго завтракать
+die Einkaufsstraße, -n — торговая улица
+plötzlich — внезапно, вдруг
+der Sturm, "-e — шторм, буря
+das Gewitter, - — гроза
+durcheinander — в беспорядке, вперемешку
+der Sonnenschirm, -e — пляжный зонт, садовый зонт
+fallen — падать
+rennen — бежать, мчаться
+laufen — бежать, идти пешком
+das Chaos, Sg. — хаос
+der Boden, "- — пол, земля, почва
+das Messer, - — нож
+die Gabel, -n — вилка
+der Löffel, - — ложка
+die Serviette, -n — салфетка
+die Katze, -n — кошка
+das Stadtzentrum, Sg. — центр города
+der Job, -s — работа, подработка
+doch — но, всё же, да (в ответ на отрицание)
+Doch, wir haben Zeit. — Но у нас есть время. / Да, время у нас есть.
+Herzlichen Glückwunsch! — Сердечные поздравления! / Поздравляю!
+schade — жаль, обидно
+sicher — конечно, наверняка, надёжный
+ganz sicher — совершенно точно, абсолютно уверен
+verbringen — проводить (время)
+das Wochenende gemeinsam verbringen — проводить выходные вместе
+los sein — происходить, быть в чём дело
+Hier ist viel los. — Здесь много всего происходит. / Здесь оживлённо.
+die Schwiegereltern, Pl. — родители супруга/супруги (свёкор и свекровь / тесть и тёща)
+der Pflegedienst, -e — служба ухода
+den Haushalt machen — делать работу по дому, вести хозяйство
+bügeln — гладить (одежду)
+die Reparatur, -en — ремонт
+erzählen — рассказывать
+berichten — сообщать, докладывать
+das Gericht, -e — блюдо
+typisch — типичный
+reservieren — бронировать, резервировать
+bestellen — заказывать
+bezahlen — платить, оплачивать
+Zusammen oder getrennt? — Вместе или раздельно?
+die Speisekarte, -n — меню
+die Vorspeise, -n — закуска, первое блюдо
+die Hauptspeise, -n — основное блюдо, второе блюдо
+die Nachspeise, -n — десерт
+die Rechnung, -en — счёт
+Das macht 20 €. — С вас 20 евро. / Это составляет 20 евро.
+stimmen — быть верным, совпадать
+Stimmt so. — Сдачи не надо. / Так верно.
+das Trinkgeld, -er — чаевые`);
+
+var A21_4 = P(`das Fach, "-er — предмет
+das Lieblingsfach, "-er — любимый предмет
+die Mathematik (Mathe), Sg. — математика
+die Biologie, Sg. — биология
+die Kunst, Sg. — искусство, изобразительное искусство
+die Physik, Sg. — физика
+die Chemie, Sg. — химия
+die Geschichte, Sg. — история
+der Schulhof, "-e — школьный двор
+der Stundenplan, "-e — расписание уроков
+streng — строгий
+freundlich — дружелюбный
+die Grundschule, -n — начальная школа
+die Hauptschule, -n — основная школа
+die Realschule, -n — реальная школа
+das Gymnasium, Gymnasien — гимназия
+die Gesamtschule, -n — общеобразовательная школа (объединённая школа разных ступеней)
+die Förderschule, -n — специальная школа / школа поддержки
+die Berufsschule, -n — профессиональное училище
+das Abitur, Sg. — аттестат зрелости / выпускной экзамен в гимназии
+die Schulpflicht, Sg. — обязательное школьное обучение
+das Schuljahr, -e — учебный год
+dauern — длиться, продолжаться
+der Abschluss, "-e — окончание, завершение
+der Schulabschluss, "-e — окончание школы
+das Zeugnis, -se — свидетельство, табель, аттестат
+die Klasse, -n — класс
+zu Ende sein — заканчиваться, подходить к концу
+fleißig — прилежный, усердный
+die Ausbildung, -en — профессиональное обучение, образование
+die Autowerkstatt, "-en — автомастерская
+der/die Kfz-Mechatroniker/in, -/-nen — автомехатроник
+der Studienplatz, "-e — учебное место в вузе
+die Abschlussprüfung, -en — выпускной экзамен
+bestehen — сдавать / выдерживать (экзамен)
+die Note, -n — оценка, отметка
+die Prüfung, -en — экзамен
+die Nachhilfe, Sg. — репетиторство, дополнительные занятия
+mit drei Jahren — в три года
+wenn — если, когда
+hoffen — надеяться
+klappen — получаться, удаваться
+es klappt — получается, всё идёт как надо
+die Ferien, Pl. — каникулы
+Dinge tun — делать разные дела / что-то делать
+die Langeweile, Sg. — скука
+der Elternabend, -e — родительское собрание
+der Raum, "-e — помещение, комната
+gemeinsam — вместе, совместно
+besprechen — обсуждать
+die Klassenkasse, -n — классная касса
+die Klassenfahrt, -en — классная поездка / экскурсия
+die Klassenarbeit, -en — контрольная работа в классе
+der Schwimmunterricht, Sg. — урок плавания
+das Taschengeld, Sg. — карманные деньги`);
+
+var A21_5 = P(`der Arbeitsplatz, "-e — рабочее место
+der/die Polizist/in, -en/-nen — полицейский / полицейская
+der/die Pilot/in, -en/-nen — пилот / женщина-пилот
+der/die Erzieher/in, -/-nen — воспитатель / воспитательница
+der/die Krankengymnast/in, -en/-nen — физиотерапевт / специалист по лечебной физкультуре
+als: Er arbeitet als Erzieher. — как / в качестве: Он работает воспитателем.
+planen — планировать
+die meisten — большинство
+wissen — знать
+der Ordner, - — папка, скоросшиватель
+das Passwort, "-er — пароль
+der Drucker, - — принтер
+Keine Ahnung! — Без понятия! / Понятия не имею!
+Hier drüben. — Вон там. / Здесь неподалёку.
+höflich — вежливый
+die Mitteilung, -en — сообщение, уведомление
+die Nachricht, -en — новость, сообщение
+der Bericht, -e — отчёт, сообщение
+der Arbeitskollege, -n — коллега по работе
+der/die Mitarbeiter/in, -/-nen — сотрудник / сотрудница
+das Computerprogramm, -e — компьютерная программа
+installieren — устанавливать
+einen Termin verschieben — переносить встречу / назначенное время
+der Anruf, -e — звонок
+zurück|rufen — перезванивать
+Bescheid sagen — сообщать, давать знать
+der Prospekt, -e — проспект, буклет, брошюра
+zeigen — показывать
+vor|stellen — представлять, знакомить
+der Kaffeeautomat, -en — кофейный автомат
+die Betriebsversammlung, -en — общее собрание работников предприятия
+der Betriebsrat, "-e — производственный совет
+die Pausenregel, -n — правило перерывов
+der Arzttermin, -e — приём у врача
+das Gerät, -e — прибор, устройство, аппарат
+der Getränkeautomat, -en — автомат по продаже напитков
+der Kopierer, - — копировальный аппарат
+die Taste, -n — кнопка, клавиша
+drücken — нажимать
+dieser, -s, -e — этот, это, эта
+das Fach, "-er — отсек, ячейка, отделение
+das A4-Papier, Sg. — бумага формата А4
+aus|schalten — выключать
+ein|schalten — включать
+ein|werfen — опускать, бросать (внутрь)
+der/die Marktleiter/in, -/-nen — управляющий магазином / заведующий отделом
+die Buchhaltung, -en — бухгалтерия
+die Technik, Sg. — техника
+der technische Service — техническая служба
+Platz nehmen — присаживаться, занимать место
+die Spedition, -en — транспортно-экспедиционная компания
+ein|räumen — убирать внутрь`);
+
+var A21_6 = P(`die Innenstadt, "-e — центр города
+der Vorort, -e — пригород, спальный район
+zentral — центральный
+außerhalb — за пределами, снаружи
+verkehrsgünstig — с удобным транспортным сообщением
+öffentliche Verkehrsmittel — общественный транспорт
+Ruhe haben — иметь покой, отдыхать в тишине
+MM = die Monatsmiete, -n — ежемесячная арендная плата
+NK = die Nebenkosten, Pl. — коммунальные / побочные расходы
+KM = die Kaltmiete, Sg. — аренда без коммунальных услуг
+der/die Nachmieter/in, -/-nen — следующий арендатор / съёмщик
+das Haustier, -e — домашнее животное
+die Kaution, -en — залог
+die Lage, -n — расположение, местоположение
+vermieten — сдавать в аренду
+die Einbauküche, -n — встроенная кухня
+das WC, -s — туалет
+renovieren — делать ремонт, обновлять
+die Renovierung, -en — ремонт
+lassen — позволять, велеть, оставлять
+ich lasse renovieren — я заказываю ремонт / мне делают ремонт
+ich renoviere selbst — я делаю ремонт сам
+der Auftrag, "-e — заказ, поручение
+transportieren — перевозить, транспортировать
+auf|hängen — вешать
+legen — класть, укладывать (горизонтально)
+liegen — лежать
+stellen — ставить, размещать (вертикально)
+hängen — висеть / вешать
+stehen — стоять
+der Hammer, "- — молоток
+der Nagel, "- — гвоздь
+die Tapete, -n — обои
+die Leiter, -n — лестница, стремянка
+streichen — красить, белить
+tapezieren — клеить обои
+einverstanden — согласен, договорились
+die Meinung, -en — мнение
+sympathisch — симпатичный, приятный
+unsympathisch — несимпатичный, неприятный
+unfreundlich — недружелюбный
+sich kennen|lernen — познакомиться
+sich freuen — радоваться
+sich fühlen — чувствовать себя
+sich wohlfühlen — чувствовать себя хорошо / комфортно
+sich verlieben — влюбляться
+sich küssen — целоваться
+sich trennen — расставаться
+sich streiten — ссориться
+sich entschuldigen — извиняться
+stark — сильный
+schwach — слабый
+einsam — одинокий
+fremd — чужой, незнакомый
+erschöpft — истощённый, измотанный
+hoffentlich — надеюсь, хочется верить`);
+
+var A21_7 = P(`der Feiertag, -e — праздничный день, праздник
+Weihnachten — Рождество
+das Feuerwerk, -e — фейерверк, салют
+schenken — дарить
+sich verkleiden — переодеваться, наряжаться (например, в маскарадный костюм)
+der Geburtstag, -e — день рождения
+der Hochzeitstag, -e — годовщина свадьбы
+die Hochzeitsfeier, -n — свадебное торжество, свадьба
+das Jubiläum, Jubiläen — юбилей
+das Geschenk, -e — подарок
+der Gutschein, -e — ваучер, подарочный сертификат, купон
+die Kerze, -n — свеча
+die Kette, -n — цепочка, ожерелье
+das Geschirr, Sg. — посуда
+die Schachtel Pralinen — коробка конфет
+das Parfüm, -s — духи, парфюм
+der Schmuck, Sg. — украшения, ювелирные изделия
+der Blumenstrauß, "-e — букет цветов
+die Rose, -n — роза
+das Handtuch, "-er — полотенце
+der Koffer, - — чемодан
+die Decke, -n — одеяло, покрывало
+der Ehemann, "-er — супруг, муж
+die Ehefrau, -en — супруга, жена
+normalerweise — обычно, как правило
+die Braut, "-e — невеста
+der Bräutigam, -e — жених
+das Brautpaar, -e — молодожёны, жених и невеста
+das Brautkleid, -er — свадебное платье
+tragen — носить (одежду, украшения), нести
+der Schleier, - — фата, вуаль
+der Ohrring, -e — серьга
+eng — узкий, тесный
+wunderschön — прекрасный, чудесный
+romantisch — романтичный
+die Hochzeitstorte, -n — свадебный торт
+Was für ein/eine/einen ...? — Что это за ...? / Какой ...?
+Reis werfen — бросать рис (свадебный обычай)
+Ringe tauschen — обмениваться кольцами
+pünktlich — пунктуальный, вовремя
+der/die Gastgeber/in, -/-nen — хозяин / хозяйка (принимающие гостей)
+sich unterhalten — беседовать, общаться
+auf|fallen — бросаться в глаза, выделяться
+dabei sein — участвовать, присутствовать
+höflich — вежливый
+vorgestern — позавчера
+die Stimmung, Sg. — настроение, атмосфера
+normal — нормальный, обычный
+an|ziehen — надевать (одежду)
+Herzlichen Glückwunsch! — Сердечно поздравляю! / Поздравляю!
+Alles Gute! — Всего хорошего! / Всех благ!
+Frohe Ostern! — Счастливой Пасхи! / С Пасхой!
+Prosit Neujahr! — С Новым годом!`);
+
+var A11_2 = P(`die Heimat — родина
+wo liegt ...? — где находится ...?
+in — в
+die Nationalität, -en — национальность
+die Sprache, -n — язык
+die Muttersprache, -n — родной язык
+sprechen, er spricht — говорить, он говорит
+ein bisschen — немного
+arbeiten — работать
+lernen — учить, изучать
+lieben — любить
+leben — жить
+suchen — искать
+die Arbeit — работа
+der Stift, -e — карандаш, ручка
+der Kugelschreiber, - — шариковая ручка
+der Kuli, -s — шариковая ручка
+der Laptop, -s — ноутбук
+das Tablet, -s — планшет
+der Schlüssel, - — ключ
+der Tisch, -e — стол
+der Stuhl, "e — стул
+das Buch, "er — книга
+das Heft, -e — тетрадь
+das Handy, -s — мобильный телефон, смартфон
+das Fenster, - — окно
+die Lampe, -n — лампа
+die Brille, -n — очки
+die CD, -s — компакт-диск
+die Flasche, -n — бутылка
+die Tür, -en — дверь
+die Uhr, -en — часы
+die Tafel, -n — доска
+die Tasche, -n — сумка
+kosten — стоить
+der Euro, -s — евро
+richtig — правильный, верно
+kaputt — сломанный, нерабочий
+interessant — интересный
+die Vorwahl, -en — телефонный код города
+die Telefonnummer, -n — номер телефона
+die Adresse, -n — адрес
+die Straße, -n — улица
+die Postleitzahl, -en — почтовый индекс
+die E-Mail-Adresse, -n — адрес электронной почты
+die Kita, -s — детский сад
+der Platz, "e — место
+frei — свободный
+schicken — отправлять, посылать
+das Anmeldeformular, -e — бланк регистрации, заявка
+Vielen Dank — Большое спасибо
+auf Wiederhören — до свидания`);
+
+var A11_3 = P(`die Wohnung, -en — квартира
+das Wohnzimmer, - — гостиная
+das Schlafzimmer, - — спальня
+die Küche, -n — кухня
+die Möbel, Pl. — мебель
+der Schrank, "-e — шкаф
+der Sessel, - — кресло
+das Sofa, -s — диван
+das Regal, -e — полка, стеллаж
+der Teppich, -e — ковёр
+das Bild, -er — картина, фотография
+der Vorhang, "-e — занавеска, штора
+das Bett, -en — кровать
+der Fernseher, - — телевизор
+der Herd, -e — плита (кухонная)
+die Spüle, -n — раковина (кухонная), мойка
+modern — современный
+groß — большой
+klein — маленький
+schön — красивый
+hässlich — уродливый, некрасивый
+bequem — удобный, комфортный
+unbequem — неудобный
+da ist, da sind — здесь есть, там есть
+haben — иметь
+brauchen — нуждаться, требоваться
+kaufen — покупать
+der Kühlschrank, "-e — холодильник
+die Blume, -n — цветок
+die Spülmaschine, -n — посудомоечная машина
+die Mikrowelle, -n — микроволновая печь
+die Waschmaschine, -n — стиральная машина
+die Farbe, -n — цвет, краска
+gelb — жёлтый
+rot — красный
+rosa — розовый
+lila — лиловый, сиреневый, фиолетовый
+blau — синий, голубой
+grün — зелёный
+braun — коричневый
+schwarz — чёрный
+weiß — белый
+grau — серый
+orange — оранжевый
+Wie findest du ...? — Как тебе ...? / Как ты находишь ...?
+super — супер
+toll — классный, отличный
+gemütlich — уютный
+ganz schön — довольно красивый / неплохой
+schlecht — плохой
+langweilig — скучный
+furchtbar — ужасный
+das Erdgeschoss, -e — первый этаж (цокольный)
+der Stock, Pl.: Stockwerke — этаж
+im ersten/zweiten/dritten Stock — на первом/втором/третьем этаже (по-русски: втором/третьем/четвёртом)
+das Dachgeschoss, -e — мансарда, чердачный этаж
+oben — наверху
+unten — внизу
+links — слева, налево
+rechts — справа, направо
+das Geschäft, -e — магазин, дело
+es gibt — есть, имеется
+der Quadratmeter (qm), - — квадратный метр
+der Balkon, -s/-e — балкон
+der Garten, "- — сад
+in der Nähe — поблизости, рядом
+die Zentralheizung, -en — центральное отопление
+bezahlen — платить, оплачивать
+die Miete, -n — аренда, арендная плата
+die Nebenkosten, Pl. — коммунальные расходы
+kalt — холодный
+warm — тёплый
+hell — светлый
+dunkel — тёмный
+laut — громкий, шумный
+ruhig — тихий, спокойный
+günstig — выгодный, недорогой`);
+
+var A11_4 = P(`der Vater, "- — отец
+die Mutter, "- — мать
+die Eltern, Pl. — родители
+der Bruder, "- — брат
+die Schwester, -n — сестра
+die Geschwister, Pl. — братья и сёстры
+der Onkel, - — дядя
+die Tante, -n — тётя
+der Sohn, "-e — сын
+die Tochter, "- — дочь
+das Foto, -s — фото, фотография
+zu Hause — дома
+studieren — учиться в вузе, изучать
+die Freizeit, Sg. — свободное время
+die Familie, -n — семья
+alle — все
+faulenzen — бездельничать, лениться
+schlafen — спать
+essen — есть, кушать
+lesen — читать
+sehen — смотреть, видеть
+nehmen — брать
+fahren — ехать, ездить
+treffen — встречать, встречаться
+die Schokolade, Sg. — шоколад
+die Pizza, -s/Pizzen — пицца
+der Film, -e — фильм
+nach: nach Berlin — в / на (направление): в Берлин
+nach Hause — домой
+Zeit haben — иметь время
+gern, gerne — охотно, с удовольствием
+die Sehenswürdigkeit, -en — достопримечательность
+das Wochenende, -n — выходные
+am Wochenende — на выходных
+bleiben — оставаться
+chillen — чиллить, расслабляться, отдыхать
+der Tag, -e — день
+wo — где
+wohin — куда
+die Radtour, -en — велопрогулка, поездка на велосипеде
+der Supermarkt, "-e — супермаркет
+die Lebensmittel, Pl. — продукты питания
+besichtigen — осматривать (достопримечательности)
+besuchen — посещать, навещать
+das Straßenfest, -e — уличный праздник / фестиваль
+zu Mittag essen — обедать
+der Kaffee, Sg. — кофе
+trinken — пить
+kennen — знать, быть знакомым
+zuerst — сначала, во-первых
+dann — затем, потом
+danach — после этого, затем
+früher — раньше, прежде
+alles anders — всё по-другому, иначе`);
+
+var A11_5 = P(`Fußball spielen — играть в футбол
+joggen — бегать трусцой
+ein Bild malen — рисовать картину
+tanzen — танцевать
+im Internet surfen — сидеть в интернете
+grillen — жарить на гриле, делать шашлык
+Musik hören — слушать музыку
+schwimmen — плавать
+das Hobby, -s — хобби
+(nicht) gern, gerne — (не) охотно, (не) с удовольствием
+spät — поздно
+Wie spät ist es? — Который час?
+halb — половина
+Viertel vor — без четверти (за 15 минут до)
+Viertel nach — четверть после (15 минут после)
+um — в (о времени)
+beginnen — начинать, начинаться
+Um wie viel Uhr? — Во сколько часов? / В котором часу?
+enden — заканчивать, заканчиваться
+gehen — идти, уходить
+von ... bis — с ... до
+Der Kurs geht von neun bis zwölf. — Курс идёт с девяти до двенадцати.
+die Pause, -n — перерыв, пауза
+der Zug, "-e — поезд
+der Radiowecker, - — радиобудильник
+klingeln — звенеть, звонить
+das Flugzeug, -e — самолёт
+der Krimi, -s — детектив, криминальный фильм
+an|rufen — звонить (по телефону)
+das Kino, -s — кино, кинотеатр
+an|fangen — начинать, начинаться
+auf|hören — прекращать, заканчивать
+auf|stehen — вставать, просыпаться
+auf|räumen — убирать, приводить в порядок
+ein|kaufen — делать покупки
+mit|nehmen — брать с собой
+die Zeitung, -en — газета
+fern|sehen — смотреть телевизор
+aus|gehen — выходить в свет / гулять (вечером)
+weg|fahren — уезжать
+mit|kommen — идти / ехать за компанию, присоединяться
+statt|finden — состояться, проходить (о мероприятии)
+aus|fallen — отменяться, выпадать
+ein|kaufen gehen — идти за покупками
+spazieren gehen — идти гулять, прогуливаться
+jeden Tag — каждый день
+der Ausflug, "-e — экскурсия, поездка, прогулка
+heute — сегодня
+die Woche, -n — неделя
+der Montag, -e — понедельник
+der Dienstag, -e — вторник
+der Mittwoch, -e — среда
+der Donnerstag, -e — четверг
+der Freitag, -e — пятница
+der Samstag, -e — суббота
+der Sonntag, -e — воскресенье
+die Hausaufgabe, -n — домашнее задание
+das Fahrrad, "-er — велосипед
+reparieren — ремонтировать, чинить
+am Morgen — утром
+am Vormittag — до полудня, в первой половине дня
+am Mittag — в полдень, в обед
+am Nachmittag — после полудня, во второй половине дня
+am Abend — вечером
+in der Nacht — ночью
+die Fahrkarte, -n — билет (на проезд)
+der Dienstagabend, -e — вторник вечером / вечер вторника
+Schach spielen — играть в шахматы
+zusammen — вместе
+vielleicht — возможно, может быть
+Lust haben — иметь желание, хотеть
+Zeit haben — иметь время
+später — позже
+leider — к сожалению
+kochen — готовить (еду)`);
+
+var A11_6 = P(`Guten Appetit — Приятного аппетита
+der Apfel, "- — яблоко
+die Banane, -n — банан
+das Brot, -e — хлеб
+die Butter, Sg. — масло (сливочное)
+das Hähnchen, - — курица, цыплёнок
+die Kartoffel, -n — картофель, картошка
+der Käse, Sg. — сыр
+die Milch, Sg. — молоко
+die Nudeln, Pl. — макароны
+der Reis, Sg. — рис
+der Salat, -e — салат
+der Tee, Sg. — чай
+der Fisch, -e — рыба
+die Tomate, -n — помидор
+das Wasser, Sg. — вода
+der Wein, -e — вино
+die Wurst, "-e — колбаса
+essen — есть, кушать
+trinken — пить
+täglich — ежедневно, каждый день
+oft — часто
+manchmal — иногда
+selten — редко
+nie — никогда
+das Ei, -er — яйцо
+der Zucker, Sg. — сахар
+die Orange, -n — апельсин
+die Spaghetti, Pl. — спагетти
+das Brötchen, - — булочка
+das Getränk, -e — напиток
+das Bier, -e — пиво
+der Apfelsaft, "-e — яблочный сок
+bitte — пожалуйста
+doch — однако, ведь, всё же
+vergessen — забывать
+holen — приносить, идти за чем-либо
+warten — ждать
+der Hunger, Sg. — голод
+Ich habe Hunger. — Я голоден / Я хочу есть.
+der Durst, Sg. — жажда
+Ich habe Durst. — Я хочу пить.
+probieren — пробовать
+die Packung, -en — упаковка, пачка
+die Dose, -n — банка (консервная / жестяная)
+das Glas, "-er — стакан, бокал, стекло
+der Becher, - — кружка, стаканчик
+die Tüte, -n — пакет, пакетик
+der Kasten, "- — ящик
+das Stück, Sg. — кусок, штука
+die Tafel Schokolade — плитка шоколада
+die Scheibe, -n — ломтик, кусочек
+das Gramm, Sg. — грамм
+das Kilo/Kilogramm, Sg. — килограмм
+das Pfund, Sg. — фунт (около 500 г в Германии)
+der Liter, Sg. — литр
+das Obst, Sg. — фрукты
+das Gemüse, Sg. — овощи
+der Kunde, -n — клиент, покупатель
+die Kundin, -nen — клиентка, покупательница
+der Preis, -e — цена
+der Markt, "-e — рынок
+die Metzgerei, -en — мясная лавка
+die Bäckerei, -en — пекарня, булочная
+Ich hätte gern ... — Я хотел(а) бы ...
+Haben Sie noch einen Wunsch? — У вас есть ещё пожелания? / Что-нибудь ещё?
+passend — подходящий
+bekommen — получать
+zurück — обратно
+möchten — хотели бы (вежливая форма «хотеть»)
+mögen — нравиться, любить
+das Frühstück — завтрак
+das Mittagessen — обед
+das Abendessen — ужин
+frühstücken — завтракать`);
+
+var A11_7 = P(`der Bankkaufmann, die Bankkauffrau, Pl.: Bankkaufleute — банковский служащий / банковская служащая
+der/die Altenpfleger/in, -/-nen — сиделка / специалист по уходу за пожилыми людьми
+der/die Kellner/in, -/-nen — официант / официантка
+der/die Kfz-Mechaniker/in, -/-nen — автомеханик
+die Reinigungskraft, "-e — уборщик / уборщица
+der/die Taxifahrer/in, -/-nen — таксист / таксистка
+der/die Briefträger/in, -/-nen — почтальон
+der Koch, "-e — повар
+die Köchin, -nen — повариха / женщина-повар
+die Baustelle, -n — стройка, строительная площадка
+die Werkstatt, "-en — мастерская
+die Bank, -en — банк
+das Restaurant, -s — ресторан
+das Büro, -s — офис, бюро
+der/die Krankenpfleger/in, -/-nen — медбрат / медсестра
+die Krankenschwester, -n — медсестра
+der Schichtdienst, -e — посменная работа, дежурство по сменам
+das Krankenhaus, "-er — больница
+müssen — быть должным, вынужденным
+können — мочь, уметь
+wollen — хотеть
+das Geld, Sg. — деньги
+verdienen — зарабатывать
+wechseln — менять, обменивать
+beraten — консультировать, советовать
+helfen — помогать
+die Überweisung, -en — банковский перевод
+kontrollieren — контролировать, проверять
+die Kasse, -n — касса
+das Formular, -e — формуляр, бланк
+unterschreiben — подписывать
+der/die Sekretär/in, -e/-nen — секретарь / секретарша
+die Arbeitszeit, -en — рабочее время
+anstrengend — напряжённый, утомительный, тяжёлый
+das Team, -s — команда
+allein, alleine — один, в одиночку
+reisen — путешествовать
+die Karriere, Sg. — карьера
+draußen — снаружи, на улице
+drinnen — внутри, в помещении
+der Geldautomat, -en — банкомат
+die EC-Karte, -n — банковская карта
+die Kontonummer, -n — номер счёта
+der Kontoauszug, "-e — выписка со счёта
+die IBAN — международный номер банковского счёта
+die Gebühr, -en — сбор, комиссия, плата
+überweisen — переводить (деньги)
+die Bankverbindung, -en — банковские реквизиты
+aus — из
+bei — у, при, в (о месте работы)
+nach — после, в (направление)
+von — от, с
+zu — к, в
+bedienen — обслуживать
+die Mittagspause, -n — обеденный перерыв
+der Kollege, -n — коллега (мужчина)
+die Kollegin, -nen — коллега (женщина)
+der Termin, -e — встреча, назначенное время, приём
+der/die Chef/in, -s/-nen — шеф / шефиня, начальник / начальница
+der Kindergarten, "- — детский сад
+die Haltestelle, -n — остановка`);
+
+var A12_8 = P(`Gute Besserung! — Скорейшего выздоровления!
+der Hausarzt, "-e — семейный врач (мужчина)
+die Hausärztin, -nen — семейный врач (женщина)
+der Zahnarzt, "-e — стоматолог / зубной врач (мужчина)
+die Zahnärztin, -nen — стоматолог / зубной врач (женщина)
+die Sprechzeiten, Pl. — часы приёма
+nach Vereinbarung — по договорённости
+die Zahnschmerzen, Pl. — зубная боль
+die Halsschmerzen, Pl. — боль в горле
+die Bauchschmerzen, Pl. — боль в животе
+die Rückenschmerzen, Pl. — боль в спине
+die Praxis, Praxen — врачебный кабинет / практика
+am Apparat — у телефона
+am nächsten Montag — в следующий понедельник
+sagen — говорить, сказать
+der Kopf, "-e — голова
+das Auge, -n — глаз
+die Nase, -n — нос
+der Mund, "-er — рот
+das Ohr, -en — ухо
+der Hals, "-e — шея / горло
+das Bein, -e — нога (целиком)
+der Fuß, "-e — стопа / нога (от щиколотки)
+der Arm, -e — рука (целиком)
+der Finger, - — палец (на руке)
+der Rücken, - — спина
+der Bauch, "-e — живот
+Was fehlt Ihnen? — Что вас беспокоит? / На что жалуетесь?
+erkältet sein — быть простуженным / простудиться
+der Schnupfen, Sg. — насморк
+der Husten, Sg. — кашель
+weh|tun — болеть / причинять боль
+das Fieber, Sg. — температура / жар
+auf|machen — открывать
+die Erkältung, -en — простуда
+die Grippe, -n — грипп
+die Kontrolle, -n — контроль / проверка
+die Tablette, -n — таблетка
+sollen — быть должным (по совету/указанию кого-то)
+die Gesundheit, Sg. — здоровье
+die Krankenkasse, -n — больничная касса / медицинская страховка
+regelmäßig — регулярно
+die Zahnkontrolle, -n — профилактический осмотр у стоматолога
+das Bonusheft, -e — бонусная книжка
+die Gesundheitskarte, -n — медицинская карта / страховой полис
+die Krankenschreibung, -en — больничный лист
+der/die Arbeitgeber/in, -/-nen — работодатель
+das Medikament, -e — лекарство / медикамент
+geben — давать
+das Rezept, -e — рецепт
+die Apotheke, -n — аптека
+krank — больной
+sofort — сразу / немедленно
+Fieber messen — измерять температуру
+die Entschuldigung, -en — извинение / оправдательный документ
+Sehr geehrte Frau ... — Уважаемая госпожа ...
+Sehr geehrter Herr ... — Уважаемый господин ...
+Mit freundlichen Grüßen — С уважением / С дружеским приветом
+der Unterricht, Sg. — урок / занятие
+untersuchen — обследовать / осматривать
+operieren — оперировать
+es geht mir besser — мне лучше / мне становится лучше
+der Notruf, -e — экстренный вызов
+der Notfall, "-e — экстренный случай / чрезвычайная ситуация
+der Notarzt, "-e — врач скорой помощи
+der Unfall, "-e — несчастный случай / авария
+Was ist passiert? — Что случилось? / Что произошло?
+verletzt sein — быть раненым / травмированным
+dringend — срочно / неотложно
+die Minute, -n — минута
+die Ecke, -n — угол
+das Feuer, Sg. — огонь / пожар
+die Feuerwehr, -en — пожарная служба / пожарные
+der Krankenwagen, - — машина скорой помощи`);
+
+var A12_9 = P(`der Weg, -e — путь, дорога
+die Stadt, "-e — город
+der Bus, -se — автобус
+die Straßenbahn, -en — трамвай
+die U-Bahn, -en — метро
+die S-Bahn, -en — городская электричка
+der Zug, "-e — поезд
+das Schiff, -e — корабль, судно
+das Motorrad, "-er — мотоцикл
+das Flugzeug, -e — самолёт
+der/die Fußgänger/in, -/-nen — пешеход
+fahren — ехать, ездить
+fliegen — летать, лететь
+zu Fuß gehen — идти пешком
+teuer — дорогой
+schnell — быстрый, быстро
+praktisch — практичный, удобный
+morgens — по утрам, утром
+das Schwimmbad, "-er — бассейн
+das Rathaus, "-er — ратуша, мэрия
+die Bibliothek, -en — библиотека
+der Hauptbahnhof, "-e — главный вокзал
+weit — далеко
+die U-Bahn-Station, -en — станция метро
+die Linie, -n — линия, маршрут
+die Richtung, -en — направление
+der Zoo, -s — зоопарк
+die Station, -en — станция, остановка
+um|steigen — пересаживаться (на другой транспорт)
+der Flughafen, "- — аэропорт
+die Stadtmitte, Sg. — центр города
+die Haltestelle, -n — остановка
+die Monatskarte, -n — проездной билет на месяц
+das Café, -s — кафе
+der Platz, "-e — площадь, место
+der Baum, "-e — дерево
+der Spielplatz, "-e — детская площадка
+die Bank, "-e — скамейка, лавочка
+der Hund, -e — собака
+in — в
+an — у, на (вертикальной поверхности)
+auf — на (горизонтальной поверхности)
+unter — под
+über — над, через
+vor — перед
+hinter — за, позади
+neben — рядом с, около
+zwischen — между
+die Ampel, -n — светофор
+parken — парковать, парковаться
+der Parkplatz, "-e — парковка, стоянка
+der Park, -s — парк
+der Fluss, "-e — река
+(nach) links — налево, слева
+(nach) rechts — направо, справа
+geradeaus — прямо
+die Kreuzung, -en — перекрёсток
+auf der linken Seite — на левой стороне, слева
+gegenüber — напротив
+in der Nähe — поблизости, рядом
+der Führerschein, -e — водительское удостоверение, права
+die Führerscheinprüfung, -en — экзамен на водительские права
+an|erkennen — признавать
+dürfen — мочь, иметь разрешение
+Vorfahrt haben — иметь преимущество проезда
+das Vorfahrtsschild, -er — знак «Главная дорога»
+der Lkw, -s — грузовик, грузовой автомобиль
+der Bürgersteig, -e — тротуар
+das Schild, -er — знак, табличка
+an|halten — останавливаться, останавливать
+ab|biegen — поворачивать (налево/направо)
+hupen — сигналить, гудеть
+weiter|fahren — продолжать ехать
+blinken — мигать поворотником, подавать световой сигнал
+Vorfahrt achten — уступить дорогу`);
+
+var A12_10 = P(`früher — раньше
+heute — сегодня
+verheiratet — женатый / замужняя
+ledig — холостой / незамужняя
+geschieden — разведённый / разведённая
+die Großstadt, "-e — большой город
+die Kleinstadt, "-e — небольшой город / городок
+träumen — мечтать / видеть сны
+reden — говорить / разговаривать
+mit Freunden reden — разговаривать с друзьями
+Karten spielen — играть в карты
+Sport machen — заниматься спортом
+das Radio, -s — радио
+Radio hören — слушать радио
+unterwegs — в пути / в дороге
+die Postkarte, -n — открытка
+Liebe Claudia — Дорогая Клаудия
+Lieber John — Дорогой Джон
+Liebe Grüße — С тёплым приветом / С любовью
+ein|schlafen — засыпать
+müde — уставший
+auf|wachen — просыпаться
+der Autoschlüssel, - — ключ от машины
+finden — находить
+auf dem Land leben — жить в деревне / за городом
+in der Stadt leben — жить в городе
+am Anfang — вначале / сначала
+zuerst — сначала / во-первых
+zuletzt — напоследок / в конце
+seit — с (о времени, которое продолжается до сих пор)
+seit wann ...? — с каких пор ...? / как давно ...?
+wie lange ...? — как долго ...? / сколько времени ...?
+arm — бедный
+schwer — тяжёлый / трудный
+das Taxiunternehmen, - — компания такси
+der/die Angestellte, -n/-n — служащий / сотрудница
+wichtig — важный`);
+
+var A12_11 = P(`das Amt, "-er — ведомство, учреждение, управление
+die Behörde, -n — орган власти, ведомство
+die Bundesagentur für Arbeit — Федеральное агентство по трудоустройству
+die Familienkasse — семейная касса (ведомство по выплате пособий на детей)
+das Standesamt, "-er — ЗАГС
+die Kfz-Zulassungsstelle, -n — отдел регистрации транспортных средств
+der Warteraum, "-e — зал ожидания
+heiraten — жениться, выходить замуж
+an|melden — регистрировать, прописывать
+ab|melden — выписывать, снимать с регистрации
+beantragen — подавать заявление
+das Kindergeld, Sg. — пособие на детей
+die Berufsberatung, -en — профориентация, консультация по выбору профессии
+das Bürgeramt, "-er — гражданское управление / центр обслуживания граждан
+das Ausländeramt, "-er — ведомство по делам иностранцев
+das Visum, Visa — виза
+verlängern — продлевать
+die Meldestelle, -n — бюро регистрации / паспортный стол
+die Gemeinde, -n — община, коммуна
+das Geburtsdatum, -daten — дата рождения
+der Geburtsort, -e — место рождения
+der Familienstand, Sg. — семейное положение
+männlich — мужской
+weiblich — женский
+berufstätig — работающий, трудоустроенный
+die Staatsangehörigkeit, -en — гражданство
+geboren sein — быть рождённым, родиться
+das Datum, Daten — дата
+der Einzug, Sg. — въезд (в квартиру/дом), вселение
+die Hauptwohnung, Sg. — основное место жительства / основная квартира
+der/die Vermieter/in, -/-nen — арендодатель / арендодательница
+mieten — снимать, арендовать
+um|ziehen — переезжать
+der Antrag, "-e — заявление, ходатайство
+einen Antrag stellen — подавать заявление
+die Eigentumswohnung, -en — квартира в собственности
+gehören — принадлежать
+wem gehört ...? — кому принадлежит ...?
+ein Formular ausfüllen — заполнять формуляр / бланк
+verstehen — понимать
+der/die Sachbearbeiter/in, -/-nen — специалист / делопроизводитель
+der Tipp, -s — совет, подсказка
+die Informationsbroschüre, -n — информационная брошюра
+danken — благодарить
+nett — милый, любезный
+Verzeihung — извините, простите
+die Kursgebühr, -en — плата за курс
+die Wartenummer, -n — номер очереди / талончик
+der Eingang, "-e — вход
+erklären — объяснять
+Herzlichen Dank! — Большое спасибо!
+die Geburtsurkunde, -n — свидетельство о рождении
+der Pass, "-e — паспорт
+der Mietvertrag, "-e — договор аренды
+die Gehaltsabrechnung, -en — расчётный листок по зарплате
+der Kindergeldantrag, "-e — заявление на получение пособия на детей
+der Arztbesuch, -e — визит к врачу / посещение врача
+die Hochzeit, -en — свадьба
+der Ring, -e — кольцо
+das Fest, -e — праздник, торжество`);
+
+var A12_12 = P(`das Kaufhaus, "-er — универмаг
+der Anzug, "-e — костюм
+das Hemd, -en — рубашка
+die Hose, -n — брюки, штаны
+das Kleid, -er — платье
+der Mantel, "- — пальто
+der Pullover, - — свитер, пуловер
+der Rock, "-e — юбка
+der Schuh, -e — туфля, ботинок, обувь
+die Jeans, - — джинсы
+das T-Shirt, -s — футболка
+das Sweatshirt, -s — свитшот, толстовка
+die Bluse, -n — блузка
+die Socke, -n — носок
+die Unterwäsche, Sg. — нижнее бельё
+gefallen — нравиться
+Gefällt dir das Kleid? — Тебе нравится платье?
+die Kleidung, Sg. — одежда
+schick — шикарный, модный
+altmodisch — старомодный
+gar nicht — совсем нет, вовсе не
+überhaupt (nicht) — вообще (не)
+komisch — странный, смешной
+aus|sehen — выглядеть
+passen — подходить (по размеру)
+Die Schuhe passen nicht. — Туфли не подходят (по размеру).
+an|probieren — примерять
+die Umkleidekabine, -n — примерочная, кабина для переодевания
+der Secondhandladen, "- — секонд-хенд, магазин подержанных вещей
+der Flohmarkt, "-e — блошиный рынок
+die Boutique, -n — бутик
+günstig — выгодный, недорогой
+teuer — дорогой
+angenehm — приятный
+stressig — напряжённый, стрессовый
+kompliziert — сложный
+cool — классный, крутой
+an|ziehen — надевать
+welcher, -s, -e — какой, какое, какая
+das Computerspiel, -e — компьютерная игра
+der Schmuck, Sg. — украшения
+die Toilette, -n — туалет
+der Ausgang, "-e — выход
+die Größe, -n — размер
+eine Hose in Größe M — брюки размера M
+nach|sehen — посмотреть, проверить
+die Abteilung, -en — отдел
+hinten, dort hinten — сзади, там сзади
+vorne, da vorne — спереди, там спереди
+direkt neben — прямо рядом с
+die Rolltreppe, -n — эскалатор
+das Mädchen, - — девочка, девушка
+der gleiche Preis — та же цена, одинаковая цена
+Tut mir leid. — Мне жаль. / Извините.
+der Vorteil, -e — преимущество, плюс
+der Nachteil, -e — недостаток, минус`);
+
+var A12_13 = P(`die Reise, -n — поездка, путешествие
+der Berg, -e — гора
+der Bauernhof, "-e — ферма, крестьянское хозяйство
+der Wald, "-er — лес
+die Wiese, -n — луг
+das Meer, -e — море
+der See, -n — озеро
+der Strand, "-e — пляж
+wandern — ходить в поход, совершать пешие прогулки
+auf dem Land — в сельской местности, за городом
+die Abfahrt — отправление
+die Ankunft — прибытие
+die Reservierung, -en — бронирование
+die Erste/Zweite Klasse — первый/второй класс
+ab|fahren — отправляться, отъезжать
+an|kommen — прибывать, приезжать
+das Gleis, -e — путь, платформа
+die Verspätung, -en — опоздание, задержка
+die Landschaft, -en — пейзаж, ландшафт
+fantastisch — фантастический, потрясающий
+die Brücke, -n — мост
+ungefähr — примерно, приблизительно
+der Kilometer, - — километр
+übernachten — ночевать
+zurück|kommen — возвращаться
+durch — через, сквозь
+um — около, в (о времени)
+das Wetter, Sg. — погода
+die Sonne, Sg. — солнце
+Die Sonne scheint. — Солнце светит.
+heiß — жаркий, жарко
+sonnig — солнечный, солнечно
+der Regen, Sg. — дождь
+regnen — идти (о дожде)
+nass — мокрый
+der Wind, -e — ветер
+windig — ветреный, ветрено
+die Wolke, -n — облако, туча
+bewölkt — облачный, облачно
+der Schnee, Sg. — снег
+schneien — идти (о снеге)
+der Norden, Sg. — север
+der Osten, Sg. — восток
+der Süden, Sg. — юг
+der Westen, Sg. — запад
+20° (Grad) Celsius — 20 градусов по Цельсию
+genauso ... wie — так же ..., как (и)
+die Jahreszeit, -en — время года, сезон
+der Frühling — весна
+der Sommer — лето
+der Herbst — осень
+der Winter — зима
+der Monat, -e — месяц
+der Januar — январь
+der Februar — февраль
+der März — март
+der April — апрель
+der Mai — май
+der Juni — июнь
+der Juli — июль
+der August — август
+der September — сентябрь
+der Oktober — октябрь
+der November — ноябрь
+der Dezember — декабрь
+das Tier, -e — животное
+der Campingplatz, "-e — кемпинг, палаточный лагерь
+die Stadtrundfahrt, -en — обзорная экскурсия по городу
+preiswert — недорогой, по выгодной цене
+das Hotel, -s — отель, гостиница`);
+
+var A12_14 = P(`der Kinderwagen, - — детская коляска
+die Mülltonne, -n — мусорный бак
+der Hof, "-e — двор
+die Klingel, -n — звонок
+die Treppe, -n — лестница
+das Licht, Sg. — свет
+der Aufzug, "-e — лифт
+das Treppenhaus, "-er — подъезд / лестничная клетка
+der Nachbar, -n — сосед
+die Nachbarin, -nen — соседка
+stören — беспокоить, мешать
+die Bitte, -n — просьба
+gerade — как раз, прямо сейчас
+Gern geschehen! — Не за что! / Пожалуйста!
+das Paket, -e — посылка
+ein Paket abgeben — оставить / принять посылку
+das Päckchen, - — пакетик, небольшая посылка
+das Salz, Sg. — соль
+die Tasse, -n — чашка
+Blumen gießen — поливать цветы
+das Hoffest, -e — праздник во дворе
+feiern — праздновать
+der Grill, -s — гриль
+das Essen, Sg. — еда
+schmecken — быть вкусным, нравиться на вкус
+Glück haben — иметь удачу, везти
+wunderbar — прекрасно, чудесно
+funktionieren — работать, функционировать
+Das Licht geht nicht. — Свет не работает.
+die Heizung, -en — отопление
+der Müll, Sg. — мусор
+die Tonne, -n — бак, контейнер
+die Müllabfuhr, Sg. — вывоз мусора
+stellen — ставить
+schmutzig — грязный
+riechen — пахнуть
+ärgerlich — сердитый, раздосадованный, досадный
+bestellen — заказывать
+gefährlich — опасный
+der Keller, - — подвал
+Fahrräder abstellen — ставить / оставлять велосипеды
+denn — потому что, так как
+aber — но, однако
+der Absender, - — отправитель
+der/die Empfänger/in, -/-nen — получатель / получательница
+der Gruß, "-e — привет
+die Unterschrift, -en — подпись
+die Anrede, -n — обращение
+der Spielplatz, "-e — игровая площадка
+der Sandkasten, "- — песочница
+der Junge, -n — мальчик
+das Mädchen, - — девочка
+neugierig — любопытный`);
+
+var A22_1 = P(`sich informieren (über) — узнавать / получать информацию (о чём-либо)
+Erfahrungen machen — приобретать опыт
+der/die Arbeitsberater/in, -/-nen — консультант по трудоустройству
+die Fortbildung, -en — повышение квалификации
+die Förderung, -en — поддержка, содействие, финансирование
+die Möglichkeit, -en — возможность
+der Berufsabschluss, "-e — диплом / свидетельство о профессиональном образовании
+an|erkennen — признавать
+die Computerkenntnisse, Pl. — навыки работы на компьютере
+finanzieren — финансировать
+aktuell — актуальный, современный
+teil|nehmen (an) — принимать участие (в чём-либо)
+sich bewerben (um) — подавать заявку / претендовать (на место, работу)
+sich interessieren (für) — интересоваться (чем-либо)
+sich ärgern (über) — злиться / расстраиваться (из-за чего-либо)
+denken (an) — думать (о ком-либо / о чём-либо)
+sich freuen (auf/über) — радоваться (чему-либо в будущем / чему-либо случившемуся)
+warten (auf) — ждать (кого-либо / чего-либо)
+träumen (von) — мечтать (о чём-либо / о ком-либо)
+sprechen (über) — говорить (о чём-либо)
+telefonieren (mit) — разговаривать по телефону (с кем-либо)
+damit — этим / с тем, чтобы / для того, чтобы
+die Weiterbildung, -en — дальнейшее обучение / повышение квалификации
+der/die Anfänger/in, -/-nen — новичок, начинающий / начинающая
+der/die Fortgeschrittene, -n/-n — продвинутый ученик / продвинутая ученица
+die Dauer, Sg. — продолжительность, длительность
+die Gebühr, -en — плата, сбор, взнос
+die Materialkosten, Pl. — расходы на материалы
+beruflich — профессиональный, по профессии
+handwerklich — ремесленный, ручной / связанный с ручным трудом
+bohren — сверлить
+nähen — шить
+die Grundkenntnisse, Pl. — базовые знания, основы
+der Schwerpunkt, -e — основное направление, акцент
+die Besprechung, -en — обсуждение, совещание
+die Selbstständigkeit, Sg. — самостоятельность / работа на себя (предпринимательство)
+der Existenzgründerkurs, -e — курс для начинающих предпринимателей
+unsicher — неуверенный, небезопасный
+der Arbeitsmarkt, Sg. — рынок труда
+sich anmelden (für) — записываться / регистрироваться (на что-либо)
+das Kursangebot, -e — предложение курсов
+jederzeit — в любое время
+die Doppelstunde, -n — сдвоенный урок / пара (90 минут)
+die Voraussetzung, -en — условие, предпосылка
+die Online-Anmeldung, -en — онлайн-регистрация / онлайн-запись
+Gern geschehen! — Не за что! / Пожалуйста!
+vorbei|kommen — заходить, заглядывать
+an|bieten — предлагать
+die Privatschule, -n — частная школа
+das Schwarze Brett — доска объявлений
+die Kenntnisse, Pl. — знания, навыки
+die Fähigkeit, -en — способность, умение
+das Plakat, -e — плакат, афиша`);
+
+var A22_2 = P(`Sorgen haben — беспокоиться, иметь заботы
+sich entspannen — расслабляться, отдыхать
+sich bewegen — двигаться
+sich ernähren — питаться
+ab|nehmen — худеть, сбрасывать вес
+zu|nehmen — полнеть, набирать вес
+schlank sein — быть стройным
+dick sein — быть полным / толстым
+schlechte Luft — спёртый / плохой воздух
+das Fitnesscenter, - — фитнес-центр, тренажёрный зал
+trainieren — тренироваться
+die Entspannung, Sg. — расслабление, релаксация
+Platz nehmen — присаживаться, занимать место
+die Arzthelferin, -nen — медицинская ассистентка / медсестра в практике врача
+die Beschwerde, -n — жалоба, недомогание
+die Krankheit, -en — болезнь, заболевание
+den Blutdruck messen — измерять артериальное давление
+Blut abnehmen — брать кровь (на анализ)
+impfen (gegen) — делать прививку (от / против)
+den Oberkörper frei machen — раздеться по пояс / оголить верхнюю часть тела
+verschreiben — выписывать (лекарство, рецепт)
+vereinbaren — договариваться, назначать (встречу/приём)
+der Gesundheits-Check, -s — медицинский осмотр / чекап
+die Laboruntersuchung, -en — лабораторное исследование / анализ
+die Vorsorgeuntersuchung, -en — профилактический осмотр / диспансеризация
+das Ergebnis, -se — результат
+in Ordnung — в порядке
+vernünftig — разумный, рассудительный
+die Blutwerte, Pl. — показатели крови / анализы крови
+hoch — высокий
+die Magenschmerzen, Pl. — боли в желудке
+ein|nehmen — принимать (лекарство)
+der Beipackzettel, - — инструкция / вкладыш к лекарству
+die Nebenwirkungen, Pl. — побочные эффекты
+empfindlich — чувствительный
+empfehlen — рекомендовать, советовать
+wieso — почему, отчего
+die Hausapotheke, -n — домашняя аптечка
+der Verband, "-e — повязка, бинт
+das Pflaster, - — пластырь
+der Durchfall, Sg. — диарея, понос
+die Schere, -n — ножницы
+die Salbe, -n — мазь
+die Nasentropfen, Pl. — капли в нос
+die Spritze, -n — укол, шприц
+die Ernährung, Sg. — питание
+das Vitamin, -e — витамин
+die Getreideprodukte, Pl. — зерновые продукты / злаки
+vermeiden — избегать
+verzichten (auf) — отказываться (от чего-либо)
+das Fett, -e — жир
+die Süßigkeiten, Pl. — сладости
+schaden — вредить, наносить ущерб
+fettarm — обезжиренный, с низким содержанием жира`);
+
+var A22_3 = P(`die Arbeitssuche, Sg. — поиск работы
+die Bewerbung, -en — заявление о приёме на работу / резюме с сопроводительным письмом
+die Initiativbewerbung, -en — инициативная заявка (подача резюме без открытой вакансии)
+der Aushang, "-e — объявление (на доске/витрине)
+das Praktikum, Praktika — практика, стажировка
+die Zeitarbeitsfirma, -firmen — агентство временного трудоустройства
+der/die Bekannte, -n/-n — знакомый / знакомая
+die Stellenanzeige, -n — объявление о вакансии
+das Stellenangebot, -e — предложение о работе / вакансия
+die Berufserfahrung, -en — профессиональный опыт / опыт работы
+die Bezahlung, Sg. — оплата (труда)
+die Schichtarbeit, -en — посменная работа
+in Teilzeit arbeiten — работать на полставки / неполный рабочий день
+in Vollzeit arbeiten — работать на полную ставку / полный рабочий день
+eine feste Stelle — постоянная должность / постоянная работа
+der Ausbildungsplatz, "-e — место для прохождения профессионального обучения
+die Aushilfe, -n — подработка / временный помощник
+der/die Personalberater/in, -/-nen — консультант по подбору персонала / HR-консультант
+die Auskunft, "-e — справка, информация
+die Bewerbungsunterlagen, Pl. — документы для приёма на работу
+die Tätigkeit, -en — деятельность, работа
+die Bedingung, -en — условие
+zusammen|arbeiten — сотрудничать, работать вместе
+die Eigenschaft, -en — качество, свойство
+zuverlässig — надёжный
+flexibel — гибкий
+belastbar — стрессоустойчивый, выносливый к нагрузкам
+engagiert — вовлечённый, инициативный, преданный делу
+teamfähig — умеющий работать в команде
+fleißig — прилежный, трудолюбивый
+kreativ — творческий, креативный
+ehrlich — честный
+geduldig — терпеливый
+der Tourismus, Sg. — туризм
+der Traum, "-e — мечта, сон
+der Stundenlohn, "-e — почасовая оплата труда
+der Arbeitsvertrag, "-e — трудовой договор
+die Überstunde, -n — сверхурочный час
+vor allem — прежде всего, особенно
+ob — ли (союз в косвенном вопросе)
+der Lebenslauf, "-e — автобиография, резюме
+persönliche Daten — личные данные
+die Schulbildung — школьное образование
+die Weiterbildung, -en — повышение квалификации / дополнительное образование
+das Diplom, -e — диплом
+das Bewerbungsschreiben, - — сопроводительное письмо к заявке на работу
+das Bewerbungsfoto, -s — фото для резюме
+das Bewerbungsgespräch, -e — собеседование при приёме на работу
+das Vorstellungsgespräch, -e — собеседование
+die Arbeitspause, -n — перерыв в работе
+das Gehalt, "-er — зарплата, оклад
+die Teamarbeit, Sg. — командная работа
+die Fremdsprache, -n — иностранный язык`);
+
+var A22_4 = P(`die Geschäftsreise, -n — командировка, деловая поездка
+die Urlaubsreise, -n — отпускная поездка, путешествие в отпуск
+der Stau, -s — пробка (дорожная)
+einchecken — регистрироваться (на рейс / в отеле)
+der/die Reisende, -n/-n — путешественник / путешественница, пассажир
+die Reisezeit, Sg. — время в пути
+das Urlaubsfoto, -s — фото из отпуска
+das Museum, Museen — музей
+der Strand, "-e — пляж
+der Sand, Sg. — песок
+feiner Sand — мелкий песок
+für Kinder geeignet — подходящий для детей
+der Campingplatz, "-e — кемпинг, палаточный лагерь
+die Wanderung, -en — пеший поход, прогулка
+der Flug, "-e — полёт, авиарейс
+der Abflug, "-e — вылет
+der Hinflug, "-e — полёт туда
+der Rückflug, "-e — обратный полёт
+der Abflugort, -e — место вылета
+das Flugticket, -s — авиабилет
+ab|fliegen — вылетать
+buchen — бронировать
+der Katalog, -e — каталог
+der Rucksack, "-e — рюкзак
+die Sonnencreme, -s — солнцезащитный крем
+die Sonnenbrille, -n — солнцезащитные очки
+die Badesachen — купальные принадлежности / купальник, плавки
+die Batterien — батарейки
+die Zahnbürste, -n — зубная щётка
+die Kamera, -s — фотоаппарат, камера
+das Reisedokument, -e — проездной документ
+die Brieftasche, -n — бумажник, кошелёк
+das Kiosk, -e — киоск
+das Lokal, -e — заведение, ресторанчик, кафе
+der Autounfall, "-e — автомобильная авария, ДТП
+die Notrufsäule, -n — столб экстренной связи (на трассе)
+die Notrufzentrale, -n — диспетчерская служба экстренных вызовов
+der Pannendienst, -e — служба технической помощи на дорогах
+die Autopanne, -n — поломка автомобиля
+der Kilometer, - — километр
+der Wagen, - — автомобиль, машина
+Das macht nichts! — Ничего страшного! / Не беда!
+die Platzreservierung, -en — бронирование места
+besetzt — занято
+das Reiseziel, -e — пункт назначения, цель поездки
+das Ausflugsziel, -e — цель экскурсии / поездки выходного дня
+die Unterkunft, "-e — жильё, размещение, ночлег
+die Altstadt, Sg. — старый город
+die Burg, -en — замок, крепость
+ideal — идеальный
+autofrei — свободный от автомобилей, пешеходный
+überall — везде, повсюду
+der Fahrradweg, -e — велосипедная дорожка
+die Insel, -n — остров
+die Küste, -n — побережье, берег
+der Rundgang, "-e — прогулка / экскурсия по кругу (по городу/музею)
+baden — купаться
+der Ausweis, -e — удостоверение личности, документ
+der Schlafsack, "-e — спальный мешок
+der Reiseführer, - — путеводитель / гид
+die Regensachen, Pl. — одежда от дождя (дождевик и т. п.)
+das Zelt, -e — палатка
+vor|schlagen — предлагать`);
+
+var A22_5 = P(`lachen — смеяться
+lächeln — улыбаться
+Sport treiben — заниматься спортом
+ernst — серьёзный, серьёзно
+ehrenamtlich — на общественных началах, волонтёрски
+freiwillig — добровольный, добровольно
+sich engagieren — активно участвовать, проявлять гражданскую активность
+das Nachbarschaftshaus, "-er — соседский центр / дом культуры района
+der Verein, -e — клуб, общество, объединение
+gemeinnützig — общественно полезный, некоммерческий
+lebendig — живой, оживлённый
+der/die Bewohner/in, -/-nen — житель / жительница
+der Stadtteil, -e — район города
+der/die Jugendliche, -n/-n — подросток, юноша / девушка
+der/die Erwachsene, -n/-n — взрослый / взрослая
+vielfältig — разнообразный, многообразный
+die Veranstaltung, -en — мероприятие
+die Begegnung, -en — встреча, общение
+der Austausch, Sg. — обмен
+sozial — социальный, общественный
+die Hausaufgabenhilfe, -n — помощь с домашним заданием
+die Theatergruppe, -n — театральная группа
+die Rechtsberatung, Sg. — юридическая консультация
+die Frauengruppe, -n — женская группа
+die Lohnsteuerhilfe, Sg. — помощь в оформлении подоходного налога с зарплаты
+die Behinderung, -en — инвалидность, ограничение возможностей здоровья
+die Jugend, Sg. — молодёжь, юность
+der/die Rentner/in, -/-nen — пенсионер / пенсионерка
+der Turnverein, -e — гимнастическое общество / спортивный клуб
+der Fußballverein, -e — футбольный клуб
+der Kleingartenverein, -e — общество садоводов / дачное товарищество
+das Vereinsleben, Sg. — клубная / общественная жизнь
+der Sportverein, -e — спортивный клуб
+der Freundschaftsverein, -e — общество дружбы
+das Mitglied, -er — член (организации/клуба)
+der Mitgliedsbeitrag, "-e — членский взнос
+sich ein|setzen für — выступать за / бороться за (что-либо)
+die Gerechtigkeit, Sg. — справедливость
+die Solidarität, Sg. — солидарность
+die Beratung, -en — консультация, совет
+der/die Anrufer/in, -/-nen — звонящий / звонящая
+die Telefonzentrale, -n — телефонный коммутатор / центральная телефонная служба
+verbinden — соединять (по телефону)
+falsch verbunden — неправильно соединено / не туда попали
+die Durchwahl, -en — прямой внутренний номер
+etwas aus|richten — передавать (сообщение/привет)
+eine Nachricht hinterlassen — оставлять сообщение
+zurück|rufen — перезванивать
+sich verwählen — ошибаться номером
+zurzeit — в настоящее время, сейчас
+belegt — занято (о линии)
+auf|legen — класть трубку
+die Störung, -en — сбой, помеха, неисправность
+Keine Ursache! — Не за что! / Пустяки!
+zuständig sein — быть ответственным / компетентным (в чём-либо)
+der Stand, "-e — положение, состояние / киоск, стенд
+die Autoanmeldung, -en — регистрация автомобиля
+das Gewerbeamt, "-er — ведомство по регистрации предпринимательской деятельности
+die Stadtverwaltung, -en — городская администрация / мэрия
+der Verkehrsverbund, "-e — транспортный союз (объединение общественного транспорта)
+die Stadtwerke, Pl. — коммунальное предприятие города
+die Monatskarte, -n — проездной билет на месяц
+die Strafe, -n — штраф, наказание
+die Abrechnung, -en — расчёт, отчёт / счёт
+aus|ziehen — выезжать (из квартиры), съезжать`);
+
+var A22_6 = P(`die Bank, -en — банк
+die Versicherung, -en — страховка, страховая компания
+ein|zahlen — вносить (деньги на счёт)
+ab|heben — снимать (деньги со счёта)
+überweisen — переводить (деньги)
+wechseln — менять, обменивать (валюту)
+die Überweisung, -en — банковский перевод
+der Schalter, - — окошко / стойка обслуживания (в банке и т. п.)
+das Konto, Konten — счёт (банковский)
+eröffnen — открывать (счёт)
+an|legen — вкладывать, размещать (деньги)
+beantragen — подавать заявление
+die Online-Überweisung, -en — онлайн-перевод
+die Kontogebühr, -en — плата за ведение счёта
+die Zinsen, meistens Pl. — проценты (по вкладу/кредиту)
+der Dauerauftrag, "-e — регулярный платёж / постоянное поручение
+die EC-Karte, -n — банковская карта
+die Geheimnummer, -n — ПИН-код / секретный номер
+das Girokonto, -konten — расчётный / текущий счёт
+das Online-Banking, Sg. — онлайн-банкинг
+der Bankberater, - — банковский консультант
+das Privatkonto, -konten — личный счёт
+das Geschäftskonto, -konten — деловой / бизнес-счёт
+die PIN, -s — ПИН-код
+kostenlos — бесплатный, бесплатно
+bargeldlos — безналичный, безналично
+die Zahlung, -en — платёж, оплата
+die Rentenversicherung, -en — пенсионное страхование
+die Krankenversicherung, -en — медицинское страхование
+die Kfz-Versicherung, -en — автострахование
+die Rechtsschutzversicherung, -en — страхование правовой защиты
+die Haftpflichtversicherung, -en — страхование гражданской ответственности
+die Hausratversicherung, -en — страхование домашнего имущества
+kümmern (sich) — заботиться, заниматься (чем-либо)
+der Rechtsanwalt, "-e — адвокат
+überlegen (sich) — обдумывать, раздумывать
+der Schaden, "- — ущерб, повреждение
+ab|schließen — заключать (договор/страховку)
+der Schutz — защита
+der Tarif, -e — тариф
+der Gebrauchtwagen, - — подержанный автомобиль
+die Garantie, Sg. — гарантия
+der Vorteil, -e — преимущество, плюс
+der Nachteil, -e — недостаток, минус
+die Reklamation, -en — рекламация, жалоба/претензия по качеству товара
+reklamieren — предъявлять претензию / возвращать некачественный товар
+der Staubsauger, - — пылесос
+der Rasierapparat, -e — электробритва
+der Garantieschein, -e — гарантийный талон
+die Quittung, -en — квитанция, чек
+reparieren — ремонтировать, чинить
+prüfen — проверять`);
+
+var A22_7 = P(`die Freundschaft, -en — дружба
+duzen — обращаться на «ты»
+siezen — обращаться на «вы»
+trösten — утешать
+sich gegenseitig helfen — помогать друг другу
+gegenseitig — взаимный, друг друга
+vertrauen — доверять
+befreundet sein — быть в дружеских отношениях / дружить
+sich verstehen — понимать друг друга / ладить
+sich verlassen auf — полагаться на (кого-либо / что-либо)
+glücklich — счастливый, счастливо
+gemeinsam — совместный, вместе
+das Erlebnis, -se — переживание, событие, впечатление
+die Erinnerung, -en — воспоминание
+gute/schlechte Erinnerungen haben — иметь хорошие/плохие воспоминания
+kaputt gehen — ломаться, портиться
+der Erfolg, -e — успех
+die Webseite, -n — веб-сайт
+sich verabreden — договариваться о встрече
+unternehmen — предпринимать, делать (что-либо)
+das Privatleben, Sg. — личная жизнь
+durch dick und dünn gehen — идти через огонь и воду / быть вместе в горе и радости
+die Politik, Sg. — политика
+die Überraschung, -en — сюрприз, неожиданность
+dorthin — туда
+der Aufenthalt, -e — пребывание, остановка
+der Bahnsteig, -e — перрон, платформа
+das Portemonnaie, -s — кошелёк, портмоне
+vermissen — скучать (по кому-либо / чему-либо), не хватать
+intelligent — умный, сообразительный
+traurig — грустный, печальный
+zufrieden — довольный
+eifersüchtig — ревнивый
+das Interesse, -n — интерес
+mindestens — по меньшей мере, минимум
+merken — замечать, запоминать
+sich erinnern — вспоминать
+teilen — делить, делиться
+der Humor, Sg. — юмор, чувство юмора
+das Gegenteil, -e — противоположность
+der Gedanke, -n — мысль
+zusammenhalten — держаться вместе, поддерживать друг друга
+zusammen — вместе
+weinen — плакать
+lachen — смеяться
+die Liebe, Sg. — любовь
+die Wärme, Sg. — тепло, теплота
+blühen — цвести, расцветать
+Blumen blühen — цветы цветут
+trennen — разделять, разлучать
+das Gedicht, -e — стихотворение
+das Lied, -er — песня`);
+
+function lessons(first){ var a=[{items:first||[]}]; for(var i=1;i<7;i++) a.push({items:[]}); return a; }
+function L(arr){ return arr.map(function(x){return {items:x}}); }
+var LEVELS = [
+  {id:"A1.1", start:1, lessons: L([L1,A11_2,A11_3,A11_4,A11_5,A11_6,A11_7])},
+  {id:"A1.2", start:8, lessons: L([A12_8,A12_9,A12_10,A12_11,A12_12,A12_13,A12_14])},
+  {id:"A2.1", start:1, lessons: L([OLD,A21_2,A21_3,A21_4,A21_5,A21_6,A21_7])},
+  {id:"A2.2", start:1, lessons: L([A22_1,A22_2,A22_3,A22_4,A22_5,A22_6,A22_7])}
+];
+
+/* ===== Жардамчылар ===== */
+var $ = function(i){return document.getElementById(i)};
+/* Салыштыруу: пробел, дефис, тыныш белгилери эсепке алынбайт */
+function norm(s){
+  return s.toLowerCase().replace(/ё/g,"е").replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss")
+    .replace(/[^a-zа-я0-9]/g,"");
+}
+function expand(s, withInner){
+  var m = s.match(/\(([^)]*)\)/);
+  if(!m) return [s];
+  var out = [s.replace(/\([^)]*\)/g,""), s.replace(/\(([^)]*)\)/g,"$1")];
+  if(withInner && m[1].length>2) out.push(m[1]);
+  return out;
+}
+function uniq(a){return a.filter(function(x,i){return x && a.indexOf(x)===i})}
+/* көптүк сан белгиси: ", -e"  ', "-er'  ", Sg."  ", Pl."  ", Gymnasien" */
+var PL = /,\s*(?:Sg\.|Pl\.(?::\s*[A-Za-zäöüß]+)?|"[a-zäöüß]*|"?-[A-Za-zäöüß]*(?:\/-?[A-Za-zäöüß]*)?|[A-ZÄÖÜ][a-zäöüß]+)\s*$/;
+var ART = /^(der\/die|der|die|das)\s+/i;
+function strip(x){ while(PL.test(x)) x=x.replace(PL,""); return x.trim(); }
+function mk(p){
+  var de=p[0], ru=p[1];
+  var dc = strip(de);
+  var core = dc.replace(ART,"");
+  var isWord = !/[\s?!.…,]/.test(core);
+  var splitRu = isWord || dc.indexOf(",")!==-1;
+  var ruA=[norm(ru)];
+  expand(ru,false).forEach(function(v){ ruA.push(norm(v)); });
+  ru.split("/").forEach(function(part){
+    expand(part,false).forEach(function(v){
+      ruA.push(norm(v));
+      v.split(":").forEach(function(c){ruA.push(norm(c))});
+      if(splitRu) v.split(",").forEach(function(c){ruA.push(norm(c))});
+    });
+  });
+  var base=[dc];
+  if(dc.indexOf(" = ")!==-1) base = base.concat(dc.split(" = "));
+  if(dc.indexOf(":")!==-1) base = base.concat(dc.split(":"));
+  if(dc.indexOf("/")!==-1 && !/\/in\b/.test(dc) && !/^der\/die/.test(dc)) base = base.concat(dc.split("/"));
+  var deA=[];
+  function addV(v){
+    v=v.trim(); if(!v) return;
+    deA.push(norm(v));
+    deA.push(norm(v.replace(ART,"")));
+    deA.push(norm(v.replace(/^sich\s+/i,"")));
+  }
+  base.forEach(function(v0){
+    expand(v0.trim(),true).forEach(function(v){
+      addV(v);
+      if(v.indexOf(",")!==-1) v.split(",").forEach(addV);
+    });
+  });
+  return {de:de, ru:ru, ruA:uniq(ruA), deA:uniq(deA)};
+}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function ld(){try{return JSON.parse(localStorage.getItem("wort-prog")||"{}")}catch(e){return {}}}
+function sv(o){try{localStorage.setItem("wort-prog",JSON.stringify(o))}catch(e){}}
+function getMode(){try{return localStorage.getItem("wort-mode")!=="ru2de"}catch(e){return true}}
+function setMode(v){try{localStorage.setItem("wort-mode",v?"de2ru":"ru2de")}catch(e){}}
+function show(id){["home","level","quiz","end"].forEach(function(s){$(s).hidden = (s!==id)})}
+
+/* ===== Башкы бет ===== */
+var curLevel = 0;
+function renderHome(){
+  var prog = ld(), h="";
+  LEVELS.forEach(function(lv,i){
+    var filled=0, done=0;
+    lv.lessons.forEach(function(ls,j){ if(ls.items.length){filled++; if(prog[lv.id+":"+j]) done++;} });
+    var pct = filled ? Math.round(done/filled*100) : 0;
+    h += '<button class="lvl" data-i="'+i+'"><b>'+lv.id+'</b><span>'+(filled? done+' / '+filled+' сабак' : 'Жакында')+'</span><div class="mini"><i style="width:'+pct+'%"></i></div></button>';
+  });
+  $("levels").innerHTML = h;
+  document.querySelectorAll(".lvl").forEach(function(b){b.addEventListener("click",function(){openLevel(+b.getAttribute("data-i"))})});
+  show("home");
+}
+function openLevel(i){
+  curLevel = i;
+  var lv = LEVELS[i], prog = ld(), h="", all=[];
+  $("levelTitle").textContent = lv.id;
+  lv.lessons.forEach(function(ls,j){
+    var n = ls.items.length, p = prog[lv.id+":"+j];
+    all = all.concat(ls.items);
+    var seen = {}; all = all.filter(function(it){ var k = strip(it[0])+"|"+norm(it[1]); if(seen[k]) return false; seen[k]=1; return true; });
+    if(n){
+      h += '<button class="tile'+(p?' done':'')+'" data-j="'+j+'"><b>'+((lv.start||1)+j)+'-сабак</b><span>'+(p ? '✓ '+p.first+' / '+p.total : n+' сөз')+'</span></button>';
+    }else{
+      h += '<button class="tile" disabled><b>'+((lv.start||1)+j)+'-сабак</b><span>Жакында</span></button>';
+    }
+  });
+  var mp = prog[lv.id+":mix"];
+  h += '<button class="tile mix" data-j="mix"'+(all.length?'':' disabled')+'><b>Аралаш</b><span>'+(all.length ? (mp ? '✓ '+mp.first+' / '+mp.total+' · ' : '')+all.length+' сөз, бардык сабактан' : 'Жакында')+'</span></button>';
+  $("lessons").innerHTML = h;
+  document.querySelectorAll("#lessons .tile:not(:disabled)").forEach(function(b){
+    b.addEventListener("click",function(){
+      var j=b.getAttribute("data-j");
+      if(j==="mix") startQuiz(all, lv.id+":mix");
+      else startQuiz(lv.lessons[+j].items, lv.id+":"+j);
+    });
+  });
+  show("level");
+}
+
+/* ===== Сынак ===== */
+var Q = {};
+function startQuiz(items, key){
+  var pool = items.map(mk);
+  Q = {pool:pool, order:shuffle(pool), idx:0, mastered:0, firstTry:0, missed:false, done:false, key:key};
+  show("quiz"); load();
+}
+function cur(){return Q.order[Q.idx]}
+function load(){
+  var w = cur(), d2r = getMode();
+  Q.done=false; Q.missed=false;
+  $("tag").textContent = d2r ? "Немисче — орусча котормосун жаз" : "Орусча — немисчесин жаз";
+  $("big").textContent = d2r ? w.de : w.ru;
+  $("sub").textContent = "";
+  $("msg").textContent = ""; $("msg").className = "msg";
+  $("mode").textContent = d2r ? "Режим: немисче → орусча" : "Режим: орусча → немисче";
+  $("umrow").hidden = d2r;
+  $("ans").value = ""; $("ans").className = "ans"; $("ans").disabled = false;
+  $("ans").placeholder = d2r ? "Орусча жаз" : "Немисче жаз";
+  $("ans").lang = d2r ? "ru" : "de";
+  $("go").textContent = "Текшер";
+  $("prog").style.width = (Q.mastered/Q.pool.length*100)+"%";
+  $("score").textContent = Q.mastered+" / "+Q.pool.length;
+  $("ans").focus({preventScroll:true});
+}
+function accepted(w){
+  if(getMode()) return w.ruA;
+  var out = w.deA.slice();
+  Q.pool.forEach(function(e){
+    if(e!==w && e.ruA.some(function(x){return w.ruA.indexOf(x)!==-1})) out = out.concat(e.deA);
+  });
+  return out;
+}
+function reveal(ok){
+  var w = cur(); Q.done = true;
+  $("ans").disabled = true; $("ans").className = "ans " + (ok ? "ok" : "bad");
+  $("sub").textContent = getMode() ? w.ru : w.de;
+  $("go").textContent = "Улантуу";
+}
+function check(){
+  if(Q.done){ next(); return; }
+  var v = norm($("ans").value);
+  if(!v) return;
+  var w = cur();
+  if(accepted(w).indexOf(v)!==-1){
+    Q.mastered++; if(!Q.missed) Q.firstTry++;
+    reveal(true);
+    $("msg").textContent = "Туура!"; $("msg").className = "msg ok";
+    $("score").textContent = Q.mastered+" / "+Q.pool.length;
+    $("prog").style.width = (Q.mastered/Q.pool.length*100)+"%";
+  }else{
+    Q.missed = true; reveal(false);
+    $("msg").textContent = "Туура эмес. Бул сөз акырында кайра чыгат."; $("msg").className = "msg bad";
+  }
+}
+function skip(){
+  if(Q.done){ next(); return; }
+  Q.missed = true; reveal(false);
+  $("msg").textContent = "Жооп көрсөтүлдү. Бул сөз акырында кайра чыгат."; $("msg").className = "msg bad";
+}
+function next(){
+  if(Q.missed) Q.order.push(Q.order[Q.idx]);
+  Q.idx++;
+  if(Q.idx >= Q.order.length) finish(); else load();
+}
+function finish(){
+  var p = ld(), old = p[Q.key];
+  if(Q.key.indexOf("extra")!==0 && (!old || Q.firstTry >= old.first)){ p[Q.key] = {first:Q.firstTry, total:Q.pool.length}; sv(p); }
+  $("final").textContent = "Бардык "+Q.pool.length+" сөз бүттү. Биринчи аракетте туура: "+Q.firstTry+" / "+Q.pool.length;
+  show("end");
+}
+function back(){ if(Q.key==="extra") renderHome(); else openLevel(curLevel); }
+
+/* ===== Окуялар ===== */
+$("go").addEventListener("click", check);
+$("skip").addEventListener("click", skip);
+$("mode").addEventListener("click", function(){ setMode(!getMode()); load(); });
+$("ans").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); check(); } });
+document.addEventListener("keydown", function(e){
+  if(e.key==="Enter" && !$("quiz").hidden && Q.done){ e.preventDefault(); next(); }
+});
+document.querySelectorAll(".umlaut").forEach(function(b){
+  b.addEventListener("click", function(){
+    if(Q.done) return;
+    var a=$("ans"); a.value += b.getAttribute("data-ch"); a.focus();
+  });
+});
+$("backHome").addEventListener("click", renderHome);
+$("backQuiz").addEventListener("click", back);
+$("toList").addEventListener("click", back);
+$("again").addEventListener("click", function(){
+  var pool = Q.pool;
+  Q = {pool:pool, order:shuffle(pool), idx:0, mastered:0, firstTry:0, missed:false, done:false, key:Q.key};
+  show("quiz"); load();
+});
+
+var deferredInstall=null;
+var UA=navigator.userAgent||"";
+var IOS=/iPad|iPhone|iPod/.test(UA) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+var STANDALONE=(window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone;
+if(STANDALONE) $("install").hidden=true;
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferredInstall=e});
+window.addEventListener("appinstalled",function(){$("install").hidden=true;$("modal").hidden=true;deferredInstall=null});
+function openHelp(){
+  var steps;
+  if(IOS) steps=["Нажмите «Поделиться» — значок квадрата со стрелкой вверх.","Выберите «На экран Домой», затем нажмите «Добавить». Если доступен переключатель «Открывать как веб-приложение», включите его."];
+  else if(/Android/i.test(UA)) steps=["Нажмите ⋮ в правом верхнем углу браузера.","Выберите «Установить приложение» или «Добавить на главный экран»."];
+  else steps=["Нажмите значок установки в правой части адресной строки или откройте меню ⋮.","Выберите «Установить Wort Trainer»."];
+  $("steps").innerHTML=steps.map(function(t){return "<li>"+t+"</li>"}).join("");
+  $("modal").hidden=false;
+  $("mok").focus();
+}
+function closeHelp(){ $("modal").hidden=true; }
+$("install").addEventListener("click",function(){
+  if(deferredInstall){
+    deferredInstall.prompt();
+    deferredInstall.userChoice.then(function(){deferredInstall=null});
+    return;
+  }
+  openHelp();
+});
+$("mok").addEventListener("click",closeHelp);
+$("modal").addEventListener("click",function(e){ if(e.target===$("modal")) closeHelp(); });
+document.addEventListener("keydown",function(e){ if(e.key==="Escape") closeHelp(); });
+/* кол тамга: өчүрүлсө кайра кошулат */
+(function(){
+  var T="abdu1daev__";
+  function ensure(){
+    var el=document.getElementById("sig");
+    if(!el){ el=document.createElement("footer"); el.id="sig"; document.querySelector("main").appendChild(el); }
+    if(el.textContent!==T) el.textContent=T;
+    el.hidden=false;
+    if(el.style.cssText) el.removeAttribute("style");
+    if(el.parentNode!==document.querySelector("main")) document.querySelector("main").appendChild(el);
+  }
+  ensure();
+  try{ new MutationObserver(ensure).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true}); }catch(e){}
+})();
+renderHome();
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+</script>
+</body>
+</html>
